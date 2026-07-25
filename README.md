@@ -4,9 +4,9 @@ A full-stack Employee Management System developed during my Full Stack Internshi
 
 ## Project Description
 
-Employee Portal combines an ASP.NET Core Web API, an Angular standalone frontend, and a SQL Server database. The current version reflects the first two weeks of the internship project: database setup, backend connectivity with Entity Framework Core, and a responsive Angular dashboard using placeholder data.
+Employee Portal combines an ASP.NET Core Web API, an Angular standalone frontend, and a SQL Server database. The current version reflects the first three weeks of the internship project: database setup, backend connectivity with Entity Framework Core, and a responsive Angular dashboard that now consumes live employee data from the API.
 
-The Angular UI currently uses mock data for the employee and department views. It will be connected to the backend APIs in the next development phase.
+The Angular frontend is fully connected to the ASP.NET Core backend using HttpClient and now displays live data from SQL Server instead of mock data.
 
 ## Tech Stack
 
@@ -82,6 +82,35 @@ EmployeePortal/
 - Default routing
 - Responsive dashboard layout
 
+### Week 3
+
+#### Database
+
+- Optimized database usage without schema changes
+
+#### Backend
+
+- EmployeeController
+- GET /api/employees
+- GET /api/employees/{id}
+- DTO implementation
+- Async API methods
+- Department data included in responses
+- CORS configuration
+- Live REST API endpoints
+
+#### Frontend
+
+- Angular HttpClient integration
+- Employee interface
+- EmployeeService
+- Live API communication
+- Employee table using *ngFor
+- Loading state
+- Error handling
+- Empty state
+- Connected frontend to backend
+
 ## Current Project Status
 
 ### Completed
@@ -93,26 +122,28 @@ EmployeePortal/
 - Navigation
 - Routing
 - Dashboard layout
+- REST API GET endpoints
+- Angular HttpClient integration
+- Frontend and backend communication
 
 ### In Progress
 
 - REST API CRUD endpoints
-- Angular `HttpClient` integration
-- Frontend and backend communication
+- Employee and department forms
+- Validation
+- Authentication and authorization
 
 ## Architecture
 
 ```text
 Angular Frontend
-	│
-	│ (Coming Next)
-	▼
+        │
+        │ HTTP Requests
+        ▼
 ASP.NET Core Web API
-	│
-	▼
-Entity Framework Core
-	│
-	▼
+        │
+        │ Entity Framework Core
+        ▼
 SQL Server
 ```
 
@@ -159,12 +190,13 @@ Open `http://localhost:4200/` in your browser.
 
 ## Technologies Used
 
-- Angular 21
+- Angular (Standalone)
 - TypeScript
 - ASP.NET Core Web API
 - Entity Framework Core
 - SQL Server
-- Swagger / OpenAPI
+- Swagger/OpenAPI
+- C#
 
 ## Screenshots
 
@@ -177,8 +209,12 @@ Add screenshots here as the UI evolves.
 
 ## Future Improvements
 
-- Build REST API CRUD endpoints for employees and departments
-- Replace mock data with live API data
-- Add form validation and better user feedback
-- Expand the database schema as the application grows
-- Improve authentication and authorization
+- Employee CRUD operations
+- Department CRUD operations
+- Forms for Add/Edit Employee
+- Delete functionality
+- Validation
+- Authentication & Authorization
+- Role-Based Access Control
+- Pagination & Searching
+- Dashboard improvements

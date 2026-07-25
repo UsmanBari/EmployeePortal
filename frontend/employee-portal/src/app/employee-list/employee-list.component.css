@@ -37,6 +37,20 @@
 	color: #475467;
 }
 
+.state-message {
+	margin: 1rem 0 0;
+	padding: 0.85rem 1rem;
+	border-radius: 0.9rem;
+	background: rgba(15, 23, 42, 0.04);
+	color: #344054;
+	font-weight: 500;
+}
+
+.state-message.error {
+	background: rgba(239, 68, 68, 0.08);
+	color: #b42318;
+}
+
 .table-wrap {
 	overflow-x: auto;
 }
@@ -63,22 +77,6 @@ th {
 
 tbody tr:hover {
 	background: rgba(37, 99, 235, 0.04);
-}
-
-.status {
-	display: inline-flex;
-	align-items: center;
-	padding: 0.35rem 0.7rem;
-	border-radius: 999px;
-	background: rgba(16, 185, 129, 0.14);
-	color: #047857;
-	font-weight: 700;
-	font-size: 0.8rem;
-}
-
-.status.leave {
-	background: rgba(245, 158, 11, 0.16);
-	color: #b45309;
 }
 
 @media (max-width: 720px) {
