@@ -18,6 +18,10 @@ export const routes: Routes = [
 		component: EmployeeFormComponent
 	},
 	{
+		path: 'manage/:id',
+		component: EmployeeFormComponent
+	},
+	{
 		path: 'departments',
 		component: DepartmentListComponent
 	}

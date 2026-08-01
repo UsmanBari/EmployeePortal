@@ -2,15 +2,17 @@
 	<div class="page-header">
 		<div>
 			<h2>Employee List</h2>
+			<p class="section-note">Employees loaded from the backend API</p>
 		</div>
-		<p class="section-note">Employees loaded from the backend API</p>
+		<a routerLink="/manage" class="btn-primary">+ Add Employee</a>
 	</div>
 
-	<p *ngIf="loading" class="state-message">Loading employees...</p>
-	<p *ngIf="errorMessage && !loading" class="state-message error">{{ errorMessage }}</p>
-	<p *ngIf="!loading && !errorMessage && employees.length === 0" class="state-message">No employees found.</p>
+	<div *ngIf="errorMessage" class="state-message error">
+		<span>{{ errorMessage }}</span>
+		<button type="button" (click)="loadEmployees()" class="btn-retry">Try Again</button>
+	</div>
 
-	<div class="table-wrap" *ngIf="!loading && !errorMessage && employees.length > 0">
+	<div class="table-wrap" *ngIf="!errorMessage">
 		<table>
 			<thead>
 				<tr>
@@ -19,6 +21,7 @@
 					<th>Email</th>
 					<th>Salary</th>
 					<th>Department</th>
+					<th>Actions</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -28,8 +31,13 @@
 					<td>{{ employee.email }}</td>
 					<td>{{ employee.salary | number }}</td>
 					<td>{{ employee.departmentName }}</td>
+					<td>
+						<a [routerLink]="['/manage', employee.id]" class="btn-edit">Edit</a>
+					</td>
 				</tr>
 			</tbody>
 		</table>
 	</div>
+
+	<p *ngIf="!loading && !errorMessage && employees.length === 0" class="state-message">No employees found.</p>
 </section>

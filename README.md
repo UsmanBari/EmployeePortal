@@ -111,26 +111,46 @@ EmployeePortal/
 - Empty state
 - Connected frontend to backend
 
+### Week 4
+
+#### Backend
+
+- `POST /api/employees`: Added endpoint to create a new employee in SQL Server. Returns `201 Created` with `CreatedAtAction`.
+- `PUT /api/employees/{id}`: Added endpoint to update existing employee fields (Name, Email, Salary, Department). Returns `204 NoContent` or `404 Not Found`.
+- `GET /api/departments`: Added `DepartmentsController` endpoint to serve department dropdown data from SQL Server.
+- Data Annotations Model Validation: Implemented `[Required]`, `[EmailAddress]`, and `[Range]` validation on `EmployeeDto` with `ModelState` checks.
+- SQL Server Identity: Leveraged SQL Server `IDENTITY(1,1)` and EF Core `[Key]` for primary key auto-increment generation.
+
+#### Frontend
+
+- Angular Reactive Forms: Refactored `EmployeeFormComponent` using `ReactiveFormsModule`, `FormGroup`, `FormControl`, and `Validators`.
+- Dual Add / Edit Support: Configured `EmployeeFormComponent` to handle both creating new employees (`/manage`) and editing existing records (`/manage/:id`).
+- Angular Routing: Updated `app.routes.ts` with `/manage` and `/manage/:id`.
+- Form Validation UI: Implemented real-time validation error indicators for Name Required, Email Required, Valid Email Format, and Salary > 0.
+- EmployeeService Integration: Added `createEmployee()` (`POST`), `updateEmployee()` (`PUT`), and `getDepartments()` methods.
+- Navigation & List Refresh: Automatically routes back to `/employees` upon successful save to display the updated employee table.
+
+## How Add / Edit Works
+
+1. **Add Employee Flow**: User clicks "+ Add Employee" button (`/manage`). The form initializes empty with Reactive Form controls. Upon submission, `EmployeeService.createEmployee()` sends an HTTP `POST` request to `/api/employees`. The backend validates `ModelState`, inserts the record into SQL Server (which generates the auto-increment `EmployeeId`), returns `201 Created`, and the frontend navigates back to `/employees` to refresh the table.
+2. **Edit Employee Flow**: User clicks "Edit" next to an employee in the table (`/manage/:id`). `EmployeeFormComponent` reads the `:id` parameter from `ActivatedRoute`, calls `EmployeeService.getEmployee(id)`, and populates the form using `patchValue()`. Upon submission, `EmployeeService.updateEmployee(id, payload)` sends an HTTP `PUT` request to `/api/employees/{id}`. The backend updates the record in SQL Server, returns `204 NoContent`, and the frontend navigates back to `/employees`.
+
 ## Current Project Status
 
 ### Completed
 
-- SQL Server database
+- SQL Server database & IDENTITY auto-increment
 - Entity Framework Core integration
-- ASP.NET Core backend
-- Angular frontend
-- Navigation
-- Routing
-- Dashboard layout
-- REST API GET endpoints
-- Angular HttpClient integration
-- Frontend and backend communication
+- ASP.NET Core backend REST API (GET, POST, PUT)
+- Data Annotations & ModelState validation
+- Angular standalone frontend & Reactive Forms
+- Client-side Form Validation
+- Navigation & Dynamic Routing (`/employees`, `/manage`, `/manage/:id`)
+- HttpClient integration & live backend CRUD communication
 
 ### In Progress
 
-- REST API CRUD endpoints
-- Employee and department forms
-- Validation
+- Employee Delete endpoint
 - Authentication and authorization
 
 ## Architecture
@@ -209,11 +229,8 @@ Add screenshots here as the UI evolves.
 
 ## Future Improvements
 
-- Employee CRUD operations
+- Delete employee functionality
 - Department CRUD operations
-- Forms for Add/Edit Employee
-- Delete functionality
-- Validation
 - Authentication & Authorization
 - Role-Based Access Control
 - Pagination & Searching

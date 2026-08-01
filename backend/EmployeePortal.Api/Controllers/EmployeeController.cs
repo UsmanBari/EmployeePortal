@@ -65,5 +65,77 @@ namespace EmployeePortal.Api.Controllers
 
             return Ok(employee);
         }
+
+        // POST: api/employees
+        [HttpPost]
+        public async Task<ActionResult<EmployeeDto>> PostEmployee([FromBody] EmployeeDto dto)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var deptExists = await _context.Departments.AnyAsync(d => d.Id == dto.DepartmentId);
+            if (!deptExists)
+            {
+                return BadRequest(new { message = "Selected department does not exist." });
+            }
+
+            var employee = new Employee
+            {
+                Name = dto.Name,
+                Email = dto.Email,
+                Salary = dto.Salary,
+                DeptId = dto.DepartmentId
+            };
+
+            _context.Employees.Add(employee);
+            await _context.SaveChangesAsync();
+
+            var dept = await _context.Departments.FindAsync(employee.DeptId);
+
+            var responseDto = new EmployeeDto
+            {
+                Id = employee.Id,
+                Name = employee.Name,
+                Email = employee.Email,
+                Salary = employee.Salary,
+                DepartmentId = employee.DeptId,
+                DepartmentName = dept?.Name
+            };
+
+            return CreatedAtAction(nameof(GetEmployee), new { id = employee.Id }, responseDto);
+        }
+
+        // PUT: api/employees/{id}
+        [HttpPut("{id}")]
+        public async Task<IActionResult> PutEmployee(int id, [FromBody] EmployeeDto dto)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var employee = await _context.Employees.FindAsync(id);
+            if (employee == null)
+            {
+                return NotFound(new { message = $"Employee with ID {id} not found." });
+            }
+
+            var deptExists = await _context.Departments.AnyAsync(d => d.Id == dto.DepartmentId);
+            if (!deptExists)
+            {
+                return BadRequest(new { message = "Selected department does not exist." });
+            }
+
+            employee.Name = dto.Name;
+            employee.Email = dto.Email;
+            employee.Salary = dto.Salary;
+            employee.DeptId = dto.DepartmentId;
+
+            await _context.SaveChangesAsync();
+
+            return NoContent();
+        }
     }
 }

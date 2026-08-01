@@ -2,43 +2,68 @@
 	<div class="page-header">
 		<div>
 			<p class="section-kicker">Management</p>
-			<h2>Employee Form</h2>
+			<h2>{{ isEditMode ? 'Edit Employee' : 'Add Employee' }}</h2>
 		</div>
-		<p class="section-note">Mock form for creating or updating an employee</p>
+		<p class="section-note">{{ isEditMode ? 'Update existing employee record' : 'Create a new employee record' }}</p>
 	</div>
 
-	<form class="form-grid">
+	<div *ngIf="loading" class="state-message">
+		Loading employee details...
+	</div>
+
+	<div *ngIf="errorMessage" class="state-message error">
+		{{ errorMessage }}
+	</div>
+
+	<form *ngIf="!loading" [formGroup]="employeeForm" (ngSubmit)="onSubmit()" class="form-grid">
 		<label>
 			<span>Full Name</span>
-			<input type="text" placeholder="Enter employee name" />
+			<input type="text" formControlName="name" placeholder="Enter employee full name" />
+			<span *ngIf="employeeForm.get('name')?.invalid && employeeForm.get('name')?.touched" class="error-text">
+				Name is required.
+			</span>
 		</label>
 
 		<label>
-			<span>Job Title</span>
-			<input type="text" placeholder="Enter job title" />
+			<span>Email Address</span>
+			<input type="email" formControlName="email" placeholder="Enter employee email" />
+			<span *ngIf="employeeForm.get('email')?.touched && employeeForm.get('email')?.errors?.['required']" class="error-text">
+				Email is required.
+			</span>
+			<span *ngIf="employeeForm.get('email')?.touched && employeeForm.get('email')?.errors?.['email'] && !employeeForm.get('email')?.errors?.['required']" class="error-text">
+				Please enter a valid email address.
+			</span>
+		</label>
+
+		<label>
+			<span>Salary</span>
+			<input type="number" step="0.01" formControlName="salary" placeholder="Enter salary (e.g. 65000)" />
+			<span *ngIf="employeeForm.get('salary')?.touched && employeeForm.get('salary')?.errors?.['required']" class="error-text">
+				Salary is required.
+			</span>
+			<span *ngIf="employeeForm.get('salary')?.touched && employeeForm.get('salary')?.errors?.['min'] && !employeeForm.get('salary')?.errors?.['required']" class="error-text">
+				Salary must be greater than 0.
+			</span>
 		</label>
 
 		<label>
 			<span>Department</span>
-			<select>
-				<option>Human Resources</option>
-				<option>Engineering</option>
-				<option>Finance</option>
+			<select formControlName="departmentId">
+				<option value="" disabled>Select Department</option>
+				<option *ngFor="let dept of departments" [value]="dept.id">
+					{{ dept.name }}
+				</option>
 			</select>
-		</label>
-
-		<label>
-			<span>Status</span>
-			<select>
-				<option>Active</option>
-				<option>On Leave</option>
-				<option>Inactive</option>
-			</select>
+			<span *ngIf="employeeForm.get('departmentId')?.invalid && employeeForm.get('departmentId')?.touched" class="error-text">
+				Department selection is required.
+			</span>
 		</label>
 
 		<div class="actions">
-			<button type="button" class="secondary">Reset</button>
-			<button type="button" class="primary">Save Employee</button>
+			<button type="button" class="secondary" (click)="onCancel()">Cancel</button>
+			<button type="submit" class="primary" [disabled]="submitting">
+				{{ submitting ? 'Saving...' : (isEditMode ? 'Update Employee' : 'Add Employee') }}
+			</button>
 		</div>
 	</form>
 </section>

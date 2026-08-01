@@ -100,6 +100,27 @@ button {
 	color: #fff;
 }
 
+.error-text {
+	color: #d92d20;
+	font-size: 0.85rem;
+	font-weight: 500;
+	margin-top: 0.2rem;
+}
+
+.state-message {
+	padding: 1rem;
+	border-radius: 0.75rem;
+	background: #f8fafc;
+	color: #334155;
+	margin-bottom: 1rem;
+}
+
+.state-message.error {
+	background: #fef2f2;
+	color: #991b1b;
+	border: 1px solid #fecaca;
+}
+
 @media (max-width: 720px) {
 	.page-header {
 		flex-direction: column;

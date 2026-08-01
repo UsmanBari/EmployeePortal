@@ -79,6 +79,54 @@ tbody tr:hover {
 	background: rgba(37, 99, 235, 0.04);
 }
 
+.btn-primary {
+	display: inline-block;
+	padding: 0.55rem 1.1rem;
+	border-radius: 999px;
+	background: linear-gradient(135deg, #0f766e, #2563eb);
+	color: #ffffff;
+	font-weight: 600;
+	font-size: 0.9rem;
+	text-decoration: none;
+	transition: opacity 0.2s ease;
+}
+
+.btn-primary:hover {
+	opacity: 0.9;
+}
+
+.btn-edit {
+	display: inline-block;
+	padding: 0.3rem 0.75rem;
+	border-radius: 0.5rem;
+	background: rgba(37, 99, 235, 0.1);
+	color: #2563eb;
+	font-weight: 600;
+	font-size: 0.85rem;
+	text-decoration: none;
+	transition: background 0.2s ease;
+}
+
+.btn-edit:hover {
+	background: rgba(37, 99, 235, 0.2);
+}
+
+.btn-retry {
+	margin-left: 1rem;
+	padding: 0.35rem 0.85rem;
+	border-radius: 0.5rem;
+	background: #b42318;
+	color: #ffffff;
+	border: 0;
+	font-weight: 600;
+	font-size: 0.85rem;
+	cursor: pointer;
+}
+
+.btn-retry:hover {
+	opacity: 0.9;
+}
+
 @media (max-width: 720px) {
 	.page-header {
 		flex-direction: column;
