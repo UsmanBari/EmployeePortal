@@ -42,3 +42,6 @@
 # System files
 **/.DS_Store
 **/Thumbs.db
+
+# Personal notes
+EMPLOYEE_REQUEST_LIFECYCLE.md
