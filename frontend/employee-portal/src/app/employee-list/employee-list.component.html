@@ -7,12 +7,17 @@
 		<a routerLink="/manage" class="btn-primary">+ Add Employee</a>
 	</div>
 
+	<div *ngIf="successMessage" class="state-message success">
+		<span>{{ successMessage }}</span>
+		<button type="button" (click)="dismissSuccess()" class="btn-dismiss">&times;</button>
+	</div>
+
 	<div *ngIf="errorMessage" class="state-message error">
 		<span>{{ errorMessage }}</span>
 		<button type="button" (click)="loadEmployees()" class="btn-retry">Try Again</button>
 	</div>
 
-	<div class="table-wrap" *ngIf="!errorMessage">
+	<div class="table-wrap" *ngIf="!loading">
 		<table>
 			<thead>
 				<tr>
@@ -31,13 +36,35 @@
 					<td>{{ employee.email }}</td>
 					<td>{{ employee.salary | number }}</td>
 					<td>{{ employee.departmentName }}</td>
-					<td>
+					<td class="action-cell">
 						<a [routerLink]="['/manage', employee.id]" class="btn-edit">Edit</a>
+						<button type="button" (click)="confirmDelete(employee)" class="btn-delete">Delete</button>
 					</td>
 				</tr>
 			</tbody>
 		</table>
 	</div>
 
-	<p *ngIf="!loading && !errorMessage && employees.length === 0" class="state-message">No employees found.</p>
+	<p *ngIf="!loading && employees.length === 0" class="state-message">No employees found.</p>
 </section>
+
+<!-- Confirmation Modal -->
+<div *ngIf="pendingDeleteEmployee" class="modal-overlay">
+	<div class="modal-card">
+		<div class="modal-header">
+			<h3>Confirm Deletion</h3>
+			<button type="button" class="btn-close-modal" (click)="cancelDelete()" [disabled]="deleting">&times;</button>
+		</div>
+		<div class="modal-body">
+			<p>Are you sure you want to delete employee <strong>{{ pendingDeleteEmployee.name }}</strong> (ID: {{ pendingDeleteEmployee.id }})?</p>
+			<p class="modal-warning">This action cannot be undone.</p>
+		</div>
+		<div class="modal-footer">
+			<button type="button" class="btn-cancel" (click)="cancelDelete()" [disabled]="deleting">Cancel</button>
+			<button type="button" class="btn-confirm-delete" (click)="executeDelete()" [disabled]="deleting">
+				<span *ngIf="!deleting">Delete Employee</span>
+				<span *ngIf="deleting">Deleting...</span>
+			</button>
+		</div>
+	</div>
+</div>

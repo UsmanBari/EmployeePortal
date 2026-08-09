@@ -137,5 +137,27 @@ namespace EmployeePortal.Api.Controllers
 
             return NoContent();
         }
+
+        // DELETE: api/employees/{id}
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteEmployee(int id)
+        {
+            var employee = await _context.Employees.FindAsync(id);
+            if (employee == null)
+            {
+                return NotFound(new { message = $"Employee with ID {id} not found." });
+            }
+
+            try
+            {
+                _context.Employees.Remove(employee);
+                await _context.SaveChangesAsync();
+                return NoContent();
+            }
+            catch (DbUpdateException)
+            {
+                return Conflict(new { message = "Unable to delete this employee because they are referenced by related records." });
+            }
+        }
     }
 }

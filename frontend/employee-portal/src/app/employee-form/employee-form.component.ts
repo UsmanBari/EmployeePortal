@@ -15,12 +15,7 @@ export class EmployeeFormComponent implements OnInit {
   employeeForm!: FormGroup;
   isEditMode = false;
   employeeId: number | null = null;
-  departments: DepartmentOption[] = [
-    { id: 1, name: 'HR' },
-    { id: 2, name: 'IT' },
-    { id: 3, name: 'Finance' },
-    { id: 4, name: 'Marketing' }
-  ];
+  departments: DepartmentOption[] = [];
   loading = false;
   submitting = false;
   errorMessage = '';
@@ -51,13 +46,11 @@ export class EmployeeFormComponent implements OnInit {
   private loadDepartments(): void {
     this.employeeService.getDepartments().subscribe({
       next: (depts) => {
-        if (depts && depts.length > 0) {
-          this.departments = depts;
-          this.cdr.markForCheck();
-        }
+        this.departments = depts || [];
+        this.cdr.markForCheck();
       },
       error: (err) => {
-        console.warn('Could not load departments from API, using default list.', err);
+        console.error('Error loading departments from API:', err);
       }
     });
   }
