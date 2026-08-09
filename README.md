@@ -130,27 +130,60 @@ EmployeePortal/
 - EmployeeService Integration: Added `createEmployee()` (`POST`), `updateEmployee()` (`PUT`), and `getDepartments()` methods.
 - Navigation & List Refresh: Automatically routes back to `/employees` upon successful save to display the updated employee table.
 
-## How Add / Edit Works
+### Week 5
 
-1. **Add Employee Flow**: User clicks "+ Add Employee" button (`/manage`). The form initializes empty with Reactive Form controls. Upon submission, `EmployeeService.createEmployee()` sends an HTTP `POST` request to `/api/employees`. The backend validates `ModelState`, inserts the record into SQL Server (which generates the auto-increment `EmployeeId`), returns `201 Created`, and the frontend navigates back to `/employees` to refresh the table.
-2. **Edit Employee Flow**: User clicks "Edit" next to an employee in the table (`/manage/:id`). `EmployeeFormComponent` reads the `:id` parameter from `ActivatedRoute`, calls `EmployeeService.getEmployee(id)`, and populates the form using `patchValue()`. Upon submission, `EmployeeService.updateEmployee(id, payload)` sends an HTTP `PUT` request to `/api/employees/{id}`. The backend updates the record in SQL Server, returns `204 NoContent`, and the frontend navigates back to `/employees`.
+#### Backend
+
+- `DELETE /api/employees/{id}`: Added endpoint to safely delete employee records. Returns `204 NoContent` on success or `404 Not Found`.
+- `DepartmentDto`: Created DTO class with `[Required]` and `[StringLength(100)]` validation rules.
+- Complete Department REST API (`DepartmentsController`):
+  - `GET /api/departments`: Serves department list directly from SQL Server via EF Core.
+  - `GET /api/departments/{id}`: Retrieves single department details or returns `404 Not Found`.
+  - `POST /api/departments`: Creates a new department in SQL Server after name trimming and case-insensitive duplicate validation (`400 BadRequest`). Returns `201 Created`.
+  - `PUT /api/departments/{id}`: Updates an existing department name with duplicate checks and validation (`400 BadRequest`). Returns `204 NoContent`.
+  - `DELETE /api/departments/{id}`: Safely deletes unassigned departments (`204 NoContent`).
+- Foreign-Key Referential Integrity:
+  - Enforces `FK_Employees_Departments` constraint (`Employees.DeptId -> Departments.Id`).
+  - When attempting to delete a department with assigned employees, SQL Server blocks deletion $\rightarrow$ EF Core throws `DbUpdateException` $\rightarrow$ `DepartmentsController` catches exception and returns `409 Conflict` (`"Unable to delete this department because employees are still assigned to it."`).
+
+#### Frontend
+
+- Department Service (`EmployeeService`): Extended with complete Department CRUD operations (`getDepartments`, `getDepartment`, `createDepartment`, `updateDepartment`, `deleteDepartment`).
+- Department Management UI (`DepartmentListComponent`):
+  - Converted static placeholder table into a dynamic directory consuming live SQL Server data.
+  - `+ Add Department` button and row-level `Edit` buttons opening a responsive glassmorphism modal with Reactive Form validation.
+  - Row-level `Delete` buttons opening confirmation modal overlays.
+  - Success alert banners (`.state-message.success`) and error alert banners (`.state-message.error`) handling HTTP `204`, `404`, and `409 Conflict` gracefully.
+- Employee Service Integration:
+  - Configured `EmployeeFormComponent` to load department options live from `GET /api/departments` and store `DeptId`.
+  - Renaming a department automatically updates the display name for all linked employees without altering foreign key IDs.
+
+## How Add / Edit / Delete Works
+
+1. **Add / Edit Employee**: User manages employees via `/manage` or `/manage/:id`. Department options load dynamically from `GET /api/departments`, storing integer `DeptId`.
+2. **Employee Deletion**: User clicks "Delete" next to an employee $\rightarrow$ Confirmation modal pops up $\rightarrow$ `DELETE /api/employees/{id}` returns `204 NoContent` $\rightarrow$ Employee list auto-refreshes.
+3. **Department Management**: User manages departments at `/departments`. `+ Add Department` or `Edit` opens a Reactive Form modal. Submitting `POST` or `PUT` validates non-empty/duplicate names and updates SQL Server.
+4. **Department Deletion & Foreign Key Protection**: User clicks "Delete" on a department $\rightarrow$ Confirmation modal appears $\rightarrow$ `DELETE /api/departments/{id}` is issued:
+   - **If employees reference the department**: SQL Server enforces `FK_Employees_Departments` $\rightarrow$ API returns `409 Conflict` $\rightarrow$ Frontend displays `"Unable to delete this department because employees are still assigned to it."` without altering data.
+   - **If no employees reference it**: API returns `204 NoContent` $\rightarrow$ Department is removed from UI and SQL Server.
 
 ## Current Project Status
 
 ### Completed
 
 - SQL Server database & IDENTITY auto-increment
-- Entity Framework Core integration
-- ASP.NET Core backend REST API (GET, POST, PUT)
+- Entity Framework Core integration & `FK_Employees_Departments` referential integrity
+- ASP.NET Core backend REST APIs for Employees & Departments (GET, POST, PUT, DELETE)
 - Data Annotations & ModelState validation
 - Angular standalone frontend & Reactive Forms
-- Client-side Form Validation
-- Navigation & Dynamic Routing (`/employees`, `/manage`, `/manage/:id`)
+- Employee Management (List, Add, Edit, Delete, Confirmation Modal)
+- Department Management (Live List, Add Modal, Edit Modal, Delete Confirmation Modal)
+- Foreign-Key Protection (`409 Conflict` exception handling)
+- Navigation & Dynamic Routing (`/employees`, `/manage`, `/manage/:id`, `/departments`)
 - HttpClient integration & live backend CRUD communication
 
 ### In Progress
 
-- Employee Delete endpoint
 - Authentication and authorization
 
 ## Architecture

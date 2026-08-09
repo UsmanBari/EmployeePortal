@@ -15,6 +15,9 @@ export class EmployeeListComponent implements OnInit {
   employees: Employee[] = [];
   loading = false;
   errorMessage = '';
+  successMessage = '';
+  pendingDeleteEmployee: Employee | null = null;
+  deleting = false;
 
   constructor(
     private readonly employeeService: EmployeeService,
@@ -44,6 +47,56 @@ export class EmployeeListComponent implements OnInit {
         this.cdr.markForCheck();
       }
     });
+  }
+
+  confirmDelete(employee: Employee): void {
+    this.pendingDeleteEmployee = employee;
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.cdr.markForCheck();
+  }
+
+  cancelDelete(): void {
+    this.pendingDeleteEmployee = null;
+    this.cdr.markForCheck();
+  }
+
+  executeDelete(): void {
+    if (!this.pendingDeleteEmployee) return;
+
+    const targetEmployee = this.pendingDeleteEmployee;
+    this.deleting = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.cdr.markForCheck();
+
+    this.employeeService.deleteEmployee(targetEmployee.id).subscribe({
+      next: () => {
+        this.deleting = false;
+        this.pendingDeleteEmployee = null;
+        this.successMessage = `Employee "${targetEmployee.name}" was successfully deleted.`;
+        this.loadEmployees();
+      },
+      error: (err) => {
+        console.error('Error deleting employee:', err);
+        this.deleting = false;
+        this.pendingDeleteEmployee = null;
+
+        if (err.status === 409) {
+          this.errorMessage = err.error?.message || 'Unable to delete this employee because they are referenced by related records.';
+        } else if (err.status === 404) {
+          this.errorMessage = err.error?.message || `Employee with ID ${targetEmployee.id} not found.`;
+        } else {
+          this.errorMessage = err.error?.message || 'An error occurred while deleting the employee.';
+        }
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  dismissSuccess(): void {
+    this.successMessage = '';
+    this.cdr.markForCheck();
   }
 
   trackByEmployeeId(_: number, employee: Employee): number {

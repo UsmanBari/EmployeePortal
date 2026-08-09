@@ -36,7 +36,27 @@ export class EmployeeService {
     return this.http.put<void>(`${this.apiBaseUrl}/${id}`, employee);
   }
 
+  deleteEmployee(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiBaseUrl}/${id}`);
+  }
+
   getDepartments(): Observable<DepartmentOption[]> {
     return this.http.get<DepartmentOption[]>(this.departmentsUrl);
+  }
+
+  getDepartment(id: number): Observable<DepartmentOption> {
+    return this.http.get<DepartmentOption>(`${this.departmentsUrl}/${id}`);
+  }
+
+  createDepartment(department: { name: string }): Observable<DepartmentOption> {
+    return this.http.post<DepartmentOption>(this.departmentsUrl, department);
+  }
+
+  updateDepartment(id: number, department: { name: string }): Observable<void> {
+    return this.http.put<void>(`${this.departmentsUrl}/${id}`, department);
+  }
+
+  deleteDepartment(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.departmentsUrl}/${id}`);
   }
 }
